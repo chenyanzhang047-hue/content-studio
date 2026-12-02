@@ -75,9 +75,9 @@ export const KIND_LABEL: Record<string, string> = {
 }
 
 export const SCOPE_LABEL: Record<string, string> = {
-  neck: '颈肩',
-  back: '腰背',
-  foot: '足部',
+  dune: '沙丘日线',
+  camp: '戈壁营地',
+  oasis: '绿洲补给',
   brand: '品牌',
   all: '全部',
 }

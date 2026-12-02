@@ -38,19 +38,19 @@ function bridges(platform: MatrixCode, slot: number): string[] {
 const STYLE: Record<MatrixCode, VideoPlan['style']> = {
   xhs: {
     size: '1080×1440',
-    filter: '轻柔对比，轻微冷调，保留布帘纹理',
-    color: '白墙、竹叶青、浅木',
+    filter: '轻柔对比，轻微冷调，保留沙纹',
+    color: '白底、竹叶青、沙色点缀',
     note: '封面标题两行以内，不加压促销角标',
   },
   channels: {
     size: '1080×1260',
     filter: '自然色彩，不磨皮，不提高饱和度',
-    color: '白床单、浅木、竹青布帘',
+    color: '白墙、沙丘、竹叶青边条',
     note: '字幕放在底部安全区，字号适中',
   },
   douyin: {
     size: '1080×1920',
-    filter: '干净明亮，皮肤和布料保持清楚',
+    filter: '干净明亮，沙与天空层次清楚',
     color: '白底、墨色字、竹叶青点缀',
     note: '开口落在前 3 秒，不要花字铺满',
   },
@@ -101,7 +101,7 @@ export function sharedPrompt(patterns: Array<{ note: string }>): string {
   const forbidden = knowledgeTexts('forbidden')
   const brands = knowledgeTexts('brand_term')
   return [
-    '你是竹青堂的内容编辑。只使用知识库里的事实。',
+    '你是沙行记的内容编辑。只使用知识库里的事实。',
     '不要新增功效、排名、销量或联系方式，也不要访问网络。',
     '',
     '【近期人工修改，生成时优先遵守】',

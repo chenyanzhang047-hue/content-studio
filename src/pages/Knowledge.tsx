@@ -7,7 +7,7 @@ import { ErrorNote, Notice, Page, useGet } from '../ui'
 const KINDS = Object.keys(KIND_LABEL)
 const SCOPES = Object.keys(SCOPE_LABEL)
 
-const EMPTY = { id: 0, kind: 'product_fact', title: '', body: '', scope: 'bag' }
+const EMPTY = { id: 0, kind: 'product_fact', title: '', body: '', scope: 'dune' }
 
 export function KnowledgePage() {
   const { data, error, loading, reload } = useGet<KnowledgeEntry[]>('/api/knowledge')
@@ -17,7 +17,7 @@ export function KnowledgePage() {
   const entries = data ?? []
 
   function edit(entry: KnowledgeEntry) {
-    setForm({ id: entry.id, kind: entry.kind, title: entry.title, body: entry.body, scope: entry.scope || 'bag' })
+    setForm({ id: entry.id, kind: entry.kind, title: entry.title, body: entry.body, scope: entry.scope || 'dune' })
     setMessage('')
     setConfirmDelete(false)
   }

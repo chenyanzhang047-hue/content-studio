@@ -14,7 +14,7 @@ function cellText(record: RankRecord | null): string {
 
 export function RanksPage() {
   const { data, error, loading, reload } = useGet<RankBoard>('/api/ranks')
-  const [keyword, setKeyword] = useState('颈肩推拿')
+  const [keyword, setKeyword] = useState('敦煌徒步')
   const [source, setSource] = useState('百度')
   const [outcome, setOutcome] = useState('rank')
   const [rankValue, setRankValue] = useState('8')

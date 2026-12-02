@@ -44,7 +44,7 @@ export function coverSvg(input: {
   <circle cx="860" cy="1120" r="180" fill="#d7e6df"/>
   <circle cx="900" cy="1160" r="110" fill="#ffffff" stroke="#1c2420" stroke-width="8"/>
   <text x="86" y="120" font-size="28" font-family="WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif" fill="${accent}">${esc(platformName(input.platformCode))} · 账号 ${input.slot}</text>
-  <text x="86" y="168" font-size="22" font-family="WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif" fill="#5c6b64">竹青堂 · 本地封面占位</text>
+  <text x="86" y="168" font-size="22" font-family="WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif" fill="#5c6b64">沙行记 · 本地封面占位</text>
   ${text}
   <rect x="86" y="470" rx="18" ry="18" width="${Math.min(520, 48 + [...input.keyword].length * 28)}" height="52" fill="${accent}"/>
   <text x="110" y="504" font-size="24" font-family="WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif" fill="#fffaf3">${esc(input.keyword)}</text>

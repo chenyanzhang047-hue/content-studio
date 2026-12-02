@@ -319,7 +319,7 @@ function refreshCover(item: { title: string; platformCode: string; accountSlot: 
     title: item.title,
     platformCode: item.platformCode,
     slot: item.accountSlot,
-    keyword: item.keywords[0] ?? '竹青堂',
+    keyword: item.keywords[0] ?? '沙行记',
   })
 }
 
