@@ -50,7 +50,7 @@ export function RanksPage() {
   }
 
   return (
-    <Page title="排名登记">
+    <Page title="排名登记中心" lede="关键词手记采样 · 实时拉取未接">
       <ContractNote id="ranks" />
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -85,7 +85,7 @@ export function RanksPage() {
             </table>
           </div>
           <form
-            className="card rank-form"
+            className="panel rank-form"
             onSubmit={(event) => {
               event.preventDefault()
               submit().catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '保存失败'))
@@ -142,11 +142,11 @@ export function RanksPage() {
               >
                 实时拉取
               </button>
-              <span className="pill off">未接</span>
+              <span className="tag off">未接</span>
             </div>
             {message ? <p className="muted">{message}</p> : null}
           </form>
-          <section className="card block">
+          <section className="panel block">
             <h2>手记</h2>
             <ul className="changes">
               {data.records.map((record) => (
@@ -154,7 +154,7 @@ export function RanksPage() {
                   <strong>{record.keyword} · {record.source}</strong>
                   <span>{cellText(record)} · {record.region || '未标地区'} · {beijing(record.recordedAt)}</span>
                   {record.note ? <p>{record.note}</p> : null}
-                  <button type="button" className="btn ghost" onClick={() => remove(record.id).catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '删除失败'))}>删除</button>
+                  <button type="button" className="btn alt" onClick={() => remove(record.id).catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '删除失败'))}>删除</button>
                 </li>
               ))}
             </ul>

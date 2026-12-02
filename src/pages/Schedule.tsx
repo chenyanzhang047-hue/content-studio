@@ -49,7 +49,7 @@ export function SchedulePage() {
   }
 
   return (
-    <Page title="排期配额">
+    <Page title="发布配额计划" lede="每日上限、发布时间与平台规则">
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {message ? <Notice>{message}</Notice> : null}
@@ -57,7 +57,7 @@ export function SchedulePage() {
         {(data ?? []).map((platform) => {
           const draft = drafts[platform.code] ?? { dailyCap: platform.dailyCap, times: platform.times }
           return (
-            <section key={platform.code} className="card">
+            <section key={platform.code} className="panel">
               <div className="row-between">
                 <h2>{platform.name}</h2>
                 <span className="pill draft">{platform.tier === 'matrix' ? '矩阵' : '目录'}</span>
@@ -87,7 +87,7 @@ export function SchedulePage() {
                     />
                     <button
                       type="button"
-                      className="btn ghost"
+                      className="btn alt"
                       disabled={draft.times.length <= 1}
                       onClick={() => setDrafts({ ...drafts, [platform.code]: { ...draft, times: draft.times.filter((_, item) => item !== index) } })}
                     >
@@ -98,7 +98,7 @@ export function SchedulePage() {
               </div>
               {clustered(draft.times) ? <p className="error">间隔不足 30 分钟</p> : null}
               <div className="button-row">
-                <button type="button" className="btn ghost" onClick={() => setDrafts({ ...drafts, [platform.code]: { ...draft, times: [...draft.times, nextTime(draft.times)] } })}>加时间</button>
+                <button type="button" className="btn alt" onClick={() => setDrafts({ ...drafts, [platform.code]: { ...draft, times: [...draft.times, nextTime(draft.times)] } })}>加时间</button>
                 <button type="button" className="btn primary" onClick={() => save(platform.code).catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '保存失败'))}>保存</button>
               </div>
               {platform.rules.length ? (

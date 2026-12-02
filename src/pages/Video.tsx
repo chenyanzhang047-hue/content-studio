@@ -25,7 +25,7 @@ export function VideoPage() {
   }
 
   return (
-    <Page title="视频工作台">
+    <Page title="AI视频工作台" lede="本地分镜 · 15—60 秒 · 成片接口预留">
       <ContractNote id="render" />
       {batch.loading ? <p className="muted">读取中…</p> : null}
       {batch.error ? <ErrorNote>{batch.error}</ErrorNote> : null}
@@ -42,10 +42,10 @@ export function VideoPage() {
         </ul>
         {plan && item.data ? (
           <div className="stack">
-            <section className="card">
+            <section className="panel">
               <div className="row-between">
                 <h2>{item.data.title}</h2>
-                <span className="pill off">未接</span>
+                <span className="tag off">未接</span>
               </div>
               <p className="kicker">本地 · {plan.durationSec}s · {plan.ffmpeg.reason}</p>
               <dl className="facts">
@@ -66,7 +66,7 @@ export function VideoPage() {
               </ul>
               <p><Link to={`/items/${item.data.id}`}>打开稿件</Link></p>
             </section>
-            <section className="card">
+            <section className="panel">
               <h2>成片</h2>
               <label>
                 秒数

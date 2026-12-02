@@ -24,12 +24,12 @@ export function PublishPage() {
   }
 
   return (
-    <Page title="发布看板" actions={<DateBar />}>
+    <Page title="发布任务看板" lede="平台配额 · 计划时间 · 本地记账" actions={<DateBar />}>
       {message ? <Notice>{message}</Notice> : null}
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {(data?.groups ?? []).map((group) => (
-        <section key={group.code} className="card block">
+        <section key={group.code} className="panel block">
           <div className="row-between">
             <h2>{group.name}</h2>
             <span className={group.remaining === 0 ? 'pill cap' : 'pill ok'}>
@@ -95,7 +95,7 @@ export function PublishPage() {
           )}
         </section>
       ))}
-      <section className="card block">
+      <section className="panel block">
         <div className="row-between">
           <h2>其余平台</h2>
           <Link to="/browser">浏览器发布</Link>
@@ -108,7 +108,7 @@ export function PublishPage() {
                 <tr key={item.code}>
                   <td>{item.name}</td>
                   <td>{item.publishedToday}/{item.dailyCap}{item.remaining === 0 ? ' 已满' : ''}</td>
-                  <td><span className="pill off">未接</span></td>
+                  <td><span className="tag off">未接</span></td>
                 </tr>
               ))}
             </tbody>

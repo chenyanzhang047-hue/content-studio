@@ -66,13 +66,22 @@ export function Page({
   }, [title])
   return (
     <section className="page">
-      <header className="page-head">
+      <header className="head">
         <div>
           <h1>{title}</h1>
-          {lede ? <p className="lede">{lede}</p> : null}
+          {lede ? <div className="muted">{lede}</div> : null}
         </div>
         {actions}
       </header>
+      {children}
+    </section>
+  )
+}
+
+export function Panel({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <section className="panel">
+      {title ? <h2>{title}</h2> : null}
       {children}
     </section>
   )
@@ -84,24 +93,24 @@ export function DateBar() {
     <label className="datebar">
       日期
       <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-      {date === today ? <span className="pill ok">今天</span> : <button type="button" className="btn ghost" onClick={() => setDate(today)}>回到今天</button>}
+      {date === today ? <span className="tag ok">今天</span> : <button type="button" className="btn alt" onClick={() => setDate(today)}>回到今天</button>}
     </label>
   )
 }
 
-const PILL: Record<string, string> = {
+const TAG: Record<string, string> = {
   ready: 'ok',
-  edited: 'edit',
-  published: 'done',
-  draft: 'draft',
-  待发布: 'wait',
-  已发布: 'done',
-  已达上限: 'cap',
+  edited: 'warn',
+  published: 'ok',
+  draft: 'off',
+  待发布: 'warn',
+  已发布: 'ok',
+  已达上限: 'bad',
 }
 
 export function StatusPill({ status }: { status: string }) {
   const label = ITEM_STATUS[status] ?? status
-  return <span className={`pill ${PILL[status] ?? 'draft'}`}>{label}</span>
+  return <span className={`tag ${TAG[status] ?? 'off'}`}>{label}</span>
 }
 
 export function Prose({ text }: { text: string }) {
@@ -122,7 +131,7 @@ export function beijing(value: string): string {
 }
 
 export function Notice({ children }: { children: ReactNode }) {
-  return <p className="notice">{children}</p>
+  return <p className="toast">{children}</p>
 }
 
 export function ErrorNote({ children }: { children: ReactNode }) {

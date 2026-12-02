@@ -10,7 +10,7 @@ export function ContractNote({ id }: { id: ReservedContract['id'] }) {
     <details className="contract block">
       <summary>
         <span>{item.title}</span>
-        <span className="pill off">接口未接</span>
+        <span className="tag off">接口未接</span>
       </summary>
       <dl>
         <dt>用途</dt>

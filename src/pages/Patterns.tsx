@@ -23,7 +23,7 @@ const TAGS: Record<string, string> = {
 export function PatternsPage() {
   const { data, error, loading } = useGet<PatternPage>('/api/patterns')
   return (
-    <Page title="学习记录">
+    <Page title="AI反馈学习" lede="员工改稿偏好、标签与改前改后">
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {data ? (
@@ -31,13 +31,13 @@ export function PatternsPage() {
           <div className="stack">
             {data.patterns.length === 0 ? <p className="empty">暂无</p> : null}
             {data.patterns.map((pattern) => (
-              <article key={pattern.id} className="card">
+              <article key={pattern.id} className="panel">
                 <p className="kicker">{beijing(pattern.createdAt)}{pattern.itemId ? ` · 稿件 ${pattern.itemId}` : ' · 早于本批'}</p>
                 <h2>{pattern.note}</h2>
                 <p className="keywords">{pattern.tags.map((tag) => TAGS[tag] ?? tag).join(' · ')}</p>
               </article>
             ))}
-            <section className="card">
+            <section className="panel">
               <h2>改前改后</h2>
               {data.edits.length === 0 ? <p className="empty">暂无</p> : (
                 <ul className="changes">
@@ -53,7 +53,7 @@ export function PatternsPage() {
               )}
             </section>
           </div>
-          <section className="card">
+          <section className="panel">
             <h2>生成上下文</h2>
             <p className="muted">{data.latestDate || '暂无'}</p>
             <pre>{data.latestContext || '（空）'}</pre>

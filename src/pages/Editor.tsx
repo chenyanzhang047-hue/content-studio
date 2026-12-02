@@ -75,13 +75,13 @@ export function EditorPage() {
   }
 
   return (
-    <Page title="编辑稿件" actions={<Link className="btn ghost" to="/batch">返回</Link>}>
+    <Page title="内容审核与编辑" lede="标题、正文、封面与预检" actions={<Link className="btn alt" to="/batch">返回列表</Link>}>
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {data ? (
         <div className="editor-layout">
           <form
-            className="card"
+            className="panel"
             onSubmit={(event) => {
               event.preventDefault()
               save().catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '保存失败'))
@@ -125,12 +125,12 @@ export function EditorPage() {
             </div>
           </form>
           <div className="stack">
-            <section className="card">
+            <section className="panel">
               <h2>封面</h2>
               <img className="cover" alt="封面" src={coverDataUri(data.coverSvg)} />
               <p>{data.imageBrief}</p>
             </section>
-            <section className="card">
+            <section className="panel">
               <h2>分镜 · {data.videoPlan.durationSec}s</h2>
               <p className="kicker">{data.videoPlan.ffmpeg.reason}</p>
               <dl className="facts">
@@ -149,7 +149,7 @@ export function EditorPage() {
                 ))}
               </ul>
             </section>
-            <section className="card">
+            <section className="panel">
               <h2>预检</h2>
               <p className="muted">{beijing(data.ruleLog.checkedAt)} · {data.ruleLog.passed ? '通过' : '未通过'}</p>
               {data.ruleLog.changes.length === 0 ? <p className="empty">无改写</p> : (
@@ -168,7 +168,7 @@ export function EditorPage() {
                 </ul>
               )}
             </section>
-            <section className="card">
+            <section className="panel">
               <h2>引用事实</h2>
               <ul>{data.usedFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
               {data.appliedPatterns.length ? (
@@ -182,7 +182,7 @@ export function EditorPage() {
                 <pre>{data.promptContext}</pre>
               </details>
             </section>
-            <section className="card">
+            <section className="panel">
               <h2>预览</h2>
               <Prose text={body} />
             </section>

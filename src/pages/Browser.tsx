@@ -24,7 +24,7 @@ export function BrowserPage() {
   }
 
   return (
-    <Page title="浏览器发布">
+    <Page title="浏览器发布" lede="目录平台发布步骤示意 · 接口未接">
       <ContractNote id="browser" />
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -41,20 +41,20 @@ export function BrowserPage() {
                 return (
                   <tr key={item.code}>
                     <td>
-                      <button type="button" className="btn ghost" onClick={() => { setCode(item.code); setMessage('') }}>{item.name}</button>
+                      <button type="button" className="btn alt" onClick={() => { setCode(item.code); setMessage('') }}>{item.name}</button>
                     </td>
                     <td>{info ? `${info.publishedToday}/${info.dailyCap}` : '—'}</td>
-                    <td>{matrix ? '员工下载' : <span className="pill off">未接</span>}</td>
+                    <td>{matrix ? '员工下载' : <span className="tag off">未接</span>}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
         </div>
-        <section className="card">
+        <section className="panel">
           <div className="row-between">
             <h2>{current?.name ?? code}</h2>
-            <span className="pill off">未接</span>
+            <span className="tag off">未接</span>
           </div>
           <ol className="flow">
             {STEPS.map((step, index) => (

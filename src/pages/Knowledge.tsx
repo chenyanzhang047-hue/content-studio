@@ -46,13 +46,13 @@ export function KnowledgePage() {
   }
 
   return (
-    <Page title="知识库">
+    <Page title="企业知识库" lede="企业事实、品牌规范与可检索条目">
       {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       <div className="split">
         <div className="stack">
           {KINDS.map((kind) => (
-            <section key={kind} className="card">
+            <section key={kind} className="panel">
               <h2>{KIND_LABEL[kind]}</h2>
               <ul className="entry-list">
                 {entries.filter((entry) => entry.kind === kind).map((entry) => (
@@ -68,7 +68,7 @@ export function KnowledgePage() {
           ))}
         </div>
         <form
-          className="card editor-card"
+          className="panel editor-card"
           onSubmit={(event) => {
             event.preventDefault()
             save().catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '保存失败'))
@@ -76,7 +76,7 @@ export function KnowledgePage() {
         >
           <div className="row-between">
             <h2>{form.id ? '编辑条目' : '新建条目'}</h2>
-            <button type="button" className="btn ghost" onClick={() => { setForm(EMPTY); setConfirmDelete(false) }}>新建</button>
+            <button type="button" className="btn alt" onClick={() => { setForm(EMPTY); setConfirmDelete(false) }}>新建</button>
           </div>
           <label>
             类型
