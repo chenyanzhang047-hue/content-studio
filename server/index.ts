@@ -1,6 +1,6 @@
 import express, { type Request, type Response } from 'express'
 import { guardMutations, writesEnabled } from './access.js'
-import { activeClient } from './llm.js'
+import { activeClient, deepseekConfigured } from './llm.js'
 import { initDb, storageMode } from './db.js'
 import { HttpError } from './errors.js'
 import { ffmpegInstalled, markdownPack, zipPack } from './media.js'
@@ -65,6 +65,8 @@ app.get('/api/meta', (_req, res) => {
     product: '内容工坊',
     today: shanghaiToday(),
     llm: activeClient.id,
+    llmConfigured: deepseekConfigured(),
+    llmMode: deepseekConfigured() ? (writesEnabled() ? 'deepseek' : 'deepseek-readonly') : 'offline-template',
     ffmpeg: ffmpegInstalled(),
     readonly: !writesEnabled(),
     storage: storageMode(),
@@ -189,24 +191,26 @@ app.post('/api/ranks', (req, res) => {
   )
 })
 
-app.post('/api/reserved/:name', (req, res) => {
-  if (req.params.name === 'llm') {
-    res.json(draftWithModel())
-    return
-  }
-  if (req.params.name === 'render') {
-    res.json(encodeClip(Number(req.body?.seconds)))
-    return
-  }
-  if (req.params.name === 'browser') {
-    res.json(publishInBrowser())
-    return
-  }
-  if (req.params.name === 'ranks') {
-    res.json(queryLiveRank())
-    return
-  }
-  throw new HttpError(404, '没有这个接口')
+app.post('/api/reserved/:name', (req, res, next) => {
+  void (async () => {
+    if (req.params.name === 'llm') {
+      res.json(await draftWithModel(req.body))
+      return
+    }
+    if (req.params.name === 'render') {
+      res.json(encodeClip(Number(req.body?.seconds)))
+      return
+    }
+    if (req.params.name === 'browser') {
+      res.json(publishInBrowser())
+      return
+    }
+    if (req.params.name === 'ranks') {
+      res.json(queryLiveRank())
+      return
+    }
+    throw new HttpError(404, '没有这个接口')
+  })().catch(next)
 })
 
 app.delete('/api/ranks/:id', (req, res) => {

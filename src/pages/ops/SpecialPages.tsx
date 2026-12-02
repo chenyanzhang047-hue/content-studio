@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { titleOf } from '../../ops/nav'
 import { useOps } from '../../ops/useOps'
@@ -16,6 +16,44 @@ function taskText(t: { p: string; title: string; body: string; keywords: string;
 
 export function HomePage() {
   const { state, toast, notice } = useOps()
+  const [llmNote, setLlmNote] = useState('')
+  const [llmTag, setLlmTag] = useState<{ label: string; tone: string }>({ label: '出稿检测中', tone: 'off' })
+
+  useEffect(() => {
+    fetch('/api/meta')
+      .then((r) => r.json())
+      .then((meta: { llmMode?: string; llmConfigured?: boolean; llm?: string }) => {
+        if (meta.llmMode === 'deepseek') setLlmTag({ label: `出稿：已接通 ${meta.llm || 'DeepSeek'}`, tone: 'ok' })
+        else if (meta.llmMode === 'deepseek-readonly' || meta.llmConfigured) setLlmTag({ label: '出稿：已配置 · 只读回落', tone: 'warn' })
+        else setLlmTag({ label: '出稿：本地模板回落', tone: 'off' })
+      })
+      .catch(() => setLlmTag({ label: '出稿：本地模板回落', tone: 'off' }))
+  }, [])
+
+  async function probeLlm() {
+    try {
+      const response = await fetch('/api/reserved/llm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          platform: '小红书',
+          account: '沙行记-01',
+          keywords: ['沙行记', '戈壁徒步', '敦煌'],
+          geoConstraints: '不编造未提供事实',
+          knowledgeEntries: ['沙行记是虚构的敦煌徒步团队品牌。'],
+          learnedPatterns: [],
+        }),
+      })
+      const result = await response.json() as { connected?: boolean; state?: string; detail?: string; draft?: { title?: string }; error?: string }
+      if (!response.ok) throw new Error(result.error || '试调用失败')
+      const draft = result.draft?.title ? ` 示例标题：${result.draft.title}` : ''
+      setLlmNote(`${result.connected ? '已配置路径' : '回落路径'} · ${result.state}。${result.detail}${draft}`)
+      notice(result.state || '已试调用模型出稿')
+    } catch (error) {
+      setLlmNote(error instanceof Error ? error.message : '试调用失败')
+    }
+  }
+
   return (
     <div>
       <OpsHead title="运营总览" lede="查看企业全部 AI 任务、内容产量及运营表现" actions={<Link className="btn" to="/video">＋ 新建任务</Link>} />
@@ -61,11 +99,16 @@ export function HomePage() {
         b={(
           <OpsPanel title="系统运行状态">
             <div className="line">自动化引擎<OpsTag tone={state.running ? 'ok' : 'warn'}>{state.running ? '运行中' : '暂停'}</OpsTag></div>
+            <div className="line">模型出稿<OpsTag tone={llmTag.tone}>{llmTag.label}</OpsTag></div>
             <OpsBar label="GPU 使用率" value={42} />
             <OpsBar label="CPU 使用率" value={28} />
             <OpsBar label="内存使用率" value={58} />
-            <div className="line">AI API 服务<OpsTag tone="ok">模拟正常</OpsTag></div>
-            <Link className="btn alt" to="/hardware">查看算力详情</Link>
+            <div className="toolbar">
+              <button type="button" className="btn alt small" onClick={() => { void probeLlm() }}>试调用模型出稿</button>
+              <Link className="btn alt" to="/hardware">查看算力详情</Link>
+              <Link className="btn alt" to="/batch">今日内容 API</Link>
+            </div>
+            {llmNote ? <OpsNote>{llmNote}</OpsNote> : null}
           </OpsPanel>
         )}
       />

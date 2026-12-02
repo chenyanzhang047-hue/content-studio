@@ -28,11 +28,24 @@ export function DashboardPage() {
   const [gateNote, setGateNote] = useState('')
 
   async function probe(name: string, body: object) {
-    const result = await api<{ state: string; detail: string }>(`/api/reserved/${name}`, {
+    const result = await api<{ connected?: boolean; state: string; detail: string; draft?: { title?: string } }>(`/api/reserved/${name}`, {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify(
+        name === 'llm'
+          ? {
+              platform: '小红书',
+              account: '沙行记-01',
+              keywords: ['沙行记', '戈壁徒步'],
+              geoConstraints: '不编造未提供事实',
+              knowledgeEntries: ['沙行记是虚构的敦煌徒步团队品牌。'],
+              learnedPatterns: [],
+            }
+          : body,
+      ),
     })
-    setGateNote(`${result.state}。${result.detail}`)
+    const draft = result.draft?.title ? ` 示例标题：${result.draft.title}` : ''
+    const path = name === 'llm' ? `${result.connected ? '已配置路径' : '回落路径'} · ` : ''
+    setGateNote(`${path}${result.state}。${result.detail}${draft}`)
   }
 
   return (

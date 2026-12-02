@@ -21,7 +21,7 @@ export const RESERVED_CONTRACTS: ReservedContract[] = [
     id: 'llm',
     title: '模型出稿',
     purpose: '按知识库和学习记录写出一条可发布的稿，不另造事实。',
-    when: '在「今日内容」生成或重算当天 30 条时。现在仍走本地模板；以后 composeDraft 改为读取模型返回值时走这里。',
+    when: '在总览「试调用」或「今日内容」探测模型出稿时。配置 DEEPSEEK_API_KEY 且本机可写时走 DeepSeek；否则回落本地模板。',
     inputs: [
       { name: 'knowledgeEntries', label: '知识库条目' },
       { name: 'learnedPatterns', label: '学习记录' },
@@ -37,7 +37,7 @@ export const RESERVED_CONTRACTS: ReservedContract[] = [
       { name: 'imageBrief', label: '配图说明' },
       { name: 'videoScript', label: '视频脚本（15–60 秒）' },
     ],
-    failure: '未接时不请求模型，继续用本地模板。接上之后若超时、缺字段，或视频脚本不在 15–60 秒，这条保持草稿，不覆盖员工已改过的稿。',
+    failure: '无密钥时不请求模型，继续用本地模板。有密钥但只读演示不外呼。接上之后若超时、缺字段，这条保持草稿说明，不覆盖员工已改过的稿。',
     manual: MANUAL,
   },
   {

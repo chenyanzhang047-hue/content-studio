@@ -66,8 +66,14 @@ export function guardMutations(req: Request, _res: Response, next: NextFunction)
       next()
       return
     }
-    // Reserved probes are stubs: they never write studio state.
+    // Most reserved probes are inert stubs. DeepSeek 出稿在可写模式下会外呼，需写入凭证。
     if (req.path.startsWith('/api/reserved/')) {
+      if (req.path === '/api/reserved/llm' || req.path.startsWith('/api/reserved/llm/')) {
+        // Allow unauthenticated probe when not writable — handler returns offline/readonly status.
+        if (writesEnabled()) assertWriteAuth(req)
+        next()
+        return
+      }
       next()
       return
     }

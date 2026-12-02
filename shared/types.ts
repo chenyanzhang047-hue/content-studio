@@ -178,6 +178,8 @@ export interface MetaInfo {
   product: string
   today: string
   llm: string
+  llmConfigured?: boolean
+  llmMode?: 'offline-template' | 'deepseek' | 'deepseek-readonly' | string
   ffmpeg: boolean
   readonly: boolean
   storage: 'file' | 'memory'

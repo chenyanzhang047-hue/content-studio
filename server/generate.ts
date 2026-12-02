@@ -208,9 +208,9 @@ function buildVideo(platform: MatrixCode, angle: Angle, facts: string[]): Omit<V
 }
 
 /**
- * 扩展点：这里始终用本地模板。
- * 接真模型时，改为读取 server/llm.ts 的 activeClient.complete(prompt)，
- * 再把返回文本解析成同样的标题、正文和分镜。不要在默认路径发网络请求。
+ * 批次生成仍用本地模板，保证 30 条可离线重算。
+ * DeepSeek 出稿走 /api/reserved/llm（见 server/reserved.ts + server/llm.ts）；
+ * 配置 DEEPSEEK_API_KEY 且本机可写时可试调用，正式批次下一阶段再切 composeDraft。
  */
 function composeDraft(platform: MatrixCode, angle: Angle, facts: string[], tags: Set<string>) {
   const copy = angle.voice[platform]

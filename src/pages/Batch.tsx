@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MATRIX, PHONE_COUNT, phoneLabel } from '../../shared/catalog'
-import type { ItemSummary } from '../../shared/types'
+import type { ItemSummary, MetaInfo } from '../../shared/types'
 import { api } from '../api'
 import { ContractNote } from '../contract'
 import { DateBar, ErrorNote, Notice, Page, Panel, StatusPill, useDate, useGet } from '../ui'
@@ -9,10 +9,15 @@ import { DateBar, ErrorNote, Notice, Page, Panel, StatusPill, useDate, useGet } 
 export function BatchPage() {
   const { date } = useDate()
   const { data, error, loading, reload } = useGet<ItemSummary[]>(`/api/batch?date=${date}`)
+  const meta = useGet<MetaInfo>('/api/meta')
   const [platform, setPlatform] = useState('all')
   const [confirming, setConfirming] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [probeNote, setProbeNote] = useState('')
+  const llmMode = meta.data?.llmMode ?? 'offline-template'
+  const llmTone = llmMode === 'deepseek' ? 'ok' : llmMode === 'deepseek-readonly' || meta.data?.llmConfigured ? 'warn' : 'off'
+  const llmLabel = llmMode === 'deepseek' ? '出稿：已接通 DeepSeek' : llmMode === 'deepseek-readonly' || meta.data?.llmConfigured ? '出稿：已配置 · 只读回落' : '出稿：本地模板回落'
   const items = (data ?? []).filter((item) => platform === 'all' || item.platformCode === platform)
   const ready = (data ?? []).filter((item) => item.status === 'ready').length
   const edited = (data ?? []).filter((item) => item.status === 'edited').length
@@ -54,6 +59,34 @@ export function BatchPage() {
       )}
     >
       <ContractNote id="llm" />
+      <div className="line" style={{ marginTop: 0 }}>
+        <span className={`tag ${llmTone}`}>{llmLabel}</span>
+        <button
+          type="button"
+          className="btn alt small"
+          onClick={() => {
+            api<{ connected: boolean; state: string; detail: string; draft?: { title: string } }>('/api/reserved/llm', {
+              method: 'POST',
+              body: JSON.stringify({
+                platform: '小红书',
+                account: '沙行记-01',
+                keywords: ['沙行记', '戈壁徒步'],
+                geoConstraints: '不编造未提供事实',
+                knowledgeEntries: ['沙行记是虚构的敦煌徒步团队品牌。'],
+                learnedPatterns: [],
+              }),
+            })
+              .then((result) => {
+                const draft = result.draft?.title ? ` 示例标题：${result.draft.title}` : ''
+                setProbeNote(`${result.connected ? '已配置路径' : '回落路径'} · ${result.state}。${result.detail}${draft}`)
+              })
+              .catch((reason: unknown) => setProbeNote(reason instanceof Error ? reason.message : '试调用失败'))
+          }}
+        >
+          试调用模型出稿
+        </button>
+      </div>
+      {probeNote ? <Notice>{probeNote}</Notice> : null}
       <div className="cards">
         <div className="card"><div className="muted">每日计划</div><strong>30 套</strong><div className="muted">三个平台各 10 套</div></div>
         <div className="card"><div className="muted">可发布</div><strong>{ready}</strong><div className="muted">预检通过</div></div>
