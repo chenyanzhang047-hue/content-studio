@@ -5,7 +5,7 @@
   "description": "内容工坊：本地优先的企业内容工作室",
   "type": "module",
   "scripts": {
-    "dev": "CONTENT_STUDIO_WRITABLE=1 CONTENT_STUDIO_WRITE_TOKEN=local-workshop-dev NODE_OPTIONS=--disable-warning=ExperimentalWarning concurrently -n api,web -k \"tsx server/index.ts\" \"CONTENT_STUDIO_WRITE_TOKEN=local-workshop-dev vite --host 127.0.0.1 --port 5173 --strictPort\"",
+    "dev": "node --env-file=.env --disable-warning=ExperimentalWarning ./node_modules/concurrently/dist/bin/concurrently.js -n api,web -k \"tsx server/index.ts\" \"vite --host 127.0.0.1 --port 5173 --strictPort\"",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
     "start": "CONTENT_STUDIO_FORCE_READONLY=1 NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx server/index.ts"
