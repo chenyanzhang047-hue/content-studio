@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import type { MetaInfo } from '../shared/types'
 import { api } from './api'
 import { isDemoMode } from './demo/client'
@@ -16,50 +16,110 @@ import { VideoPage } from './pages/Video'
 import { WorkflowPage } from './pages/Workflow'
 import { DateCtx } from './ui'
 
-const NAV = [
-  { to: '/', label: '总览', end: true },
-  { to: '/workflow', label: '工作流' },
-  { to: '/knowledge', label: '知识库' },
-  { to: '/batch', label: '今日内容' },
-  { to: '/video', label: '视频工作台' },
-  { to: '/patterns', label: '学习记录' },
-  { to: '/schedule', label: '排期配额' },
-  { to: '/publish', label: '发布看板' },
-  { to: '/browser', label: '浏览器发布' },
-  { to: '/ranks', label: '排名登记' },
+const NAV_GROUPS: { title: string; items: { to: string; label: string; icon: string; end?: boolean }[] }[] = [
+  {
+    title: '内容运营',
+    items: [
+      { to: '/', label: '总览', icon: '◇', end: true },
+      { to: '/workflow', label: '工作流', icon: '▤' },
+      { to: '/batch', label: '今日内容', icon: '▦' },
+    ],
+  },
+  {
+    title: '知识与学习',
+    items: [
+      { to: '/knowledge', label: '知识库', icon: '▷' },
+      { to: '/patterns', label: '学习记录', icon: '⌕' },
+    ],
+  },
+  {
+    title: '制作与发布',
+    items: [
+      { to: '/video', label: '视频工作台', icon: '▦' },
+      { to: '/schedule', label: '排期配额', icon: '◇' },
+      { to: '/publish', label: '发布看板', icon: '▤' },
+      { to: '/browser', label: '浏览器发布', icon: '↗' },
+    ],
+  },
+  {
+    title: '监测',
+    items: [{ to: '/ranks', label: '排名登记', icon: '⌕' }],
+  },
+]
+
+const PAGE_TITLES: { match: (path: string) => boolean; title: string }[] = [
+  { match: (p) => p === '/', title: '总览' },
+  { match: (p) => p.startsWith('/workflow'), title: '工作流' },
+  { match: (p) => p.startsWith('/knowledge'), title: '知识库' },
+  { match: (p) => p.startsWith('/batch'), title: '今日内容' },
+  { match: (p) => p.startsWith('/items/'), title: '内容编辑' },
+  { match: (p) => p.startsWith('/video'), title: '视频工作台' },
+  { match: (p) => p.startsWith('/patterns'), title: '学习记录' },
+  { match: (p) => p.startsWith('/schedule'), title: '排期配额' },
+  { match: (p) => p.startsWith('/publish'), title: '发布看板' },
+  { match: (p) => p.startsWith('/browser'), title: '浏览器发布' },
+  { match: (p) => p.startsWith('/ranks'), title: '排名登记' },
 ]
 
 function Shell({ readonly }: { readonly: boolean }) {
+  const location = useLocation()
+  const pageTitle = useMemo(() => {
+    return PAGE_TITLES.find((entry) => entry.match(location.pathname))?.title ?? '总览'
+  }, [location.pathname])
+
   return (
     <div className="app">
       <aside className="sidebar">
         <NavLink to="/" className="brand" end>
-          <strong>内容工坊</strong>
-          <span>{readonly ? '公开只读演示' : '本地内容后台'}</span>
+          <span className="brand-mark" aria-hidden>沙</span>
+          <span>
+            <strong>内容工坊</strong>
+            <span>{readonly ? '沙行记 · 只读演示' : '沙行记 · 本地后台'}</span>
+          </span>
         </NavLink>
-        <nav>
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>{item.label}</NavLink>
-          ))}
-        </nav>
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title}>
+            <div className="nav-group">{group.title}</div>
+            <nav>
+              {group.items.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end}>
+                  <span className="nav-ico" aria-hidden>{item.icon}</span>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+        ))}
       </aside>
-      <main>
-        {readonly ? <p className="readonly-banner" role="status">只读演示</p> : null}
-        <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/workflow" element={<WorkflowPage />} />
-          <Route path="/knowledge" element={<KnowledgePage />} />
-          <Route path="/batch" element={<BatchPage />} />
-          <Route path="/items/:id" element={<EditorPage />} />
-          <Route path="/video" element={<VideoPage />} />
-          <Route path="/patterns" element={<PatternsPage />} />
-          <Route path="/schedule" element={<SchedulePage />} />
-          <Route path="/publish" element={<PublishPage />} />
-          <Route path="/browser" element={<BrowserPage />} />
-          <Route path="/ranks" element={<RanksPage />} />
-          <Route path="*" element={<DashboardPage />} />
-        </Routes>
-      </main>
+      <div className="shell-main">
+        <header className="topbar">
+          <span className="crumb">工作空间 / {pageTitle}</span>
+          <div className="top-right">
+            <span className={`pill ${readonly ? 'wait' : 'ok'}`}>{readonly ? '只读演示' : '可写入'}</span>
+          </div>
+        </header>
+        <main className="body-scroll">
+          {readonly ? <p className="readonly-banner" role="status">只读演示 · 沙行记示例数据</p> : null}
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/workflow" element={<WorkflowPage />} />
+            <Route path="/knowledge" element={<KnowledgePage />} />
+            <Route path="/batch" element={<BatchPage />} />
+            <Route path="/items/:id" element={<EditorPage />} />
+            <Route path="/video" element={<VideoPage />} />
+            <Route path="/patterns" element={<PatternsPage />} />
+            <Route path="/schedule" element={<SchedulePage />} />
+            <Route path="/publish" element={<PublishPage />} />
+            <Route path="/browser" element={<BrowserPage />} />
+            <Route path="/ranks" element={<RanksPage />} />
+            <Route path="*" element={<DashboardPage />} />
+          </Routes>
+        </main>
+        <footer className="shell-foot">
+          <span>● 内容工坊 · 沙行记演示数据</span>
+          <span>AI 运营中台布局 · V2</span>
+        </footer>
+      </div>
     </div>
   )
 }
