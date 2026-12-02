@@ -156,6 +156,14 @@ pre { white-space: pre-wrap; background: #f7faf8; border-radius: 10px; padding: 
 .contract dt { color: var(--muted); }
 .contract dd { margin: 0; }
 .boot { padding: 48px; }
+.readonly-banner {
+  margin: 16px 24px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: #f4faf7;
+  color: var(--amber);
+  font-size: 13px;
+}
 .flow li strong { margin-right: 8px; }
 
 @media (max-width: 960px) {

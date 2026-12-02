@@ -4,6 +4,7 @@ import path from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import type { ContentItem, VideoPlan } from '../shared/types.js'
 import { platformName } from '../shared/catalog.js'
+import { writesEnabled } from './access.js'
 import { projectRoot } from './db.js'
 
 let ffmpegCached: boolean | null = null
@@ -45,9 +46,7 @@ export function attachFfmpeg(plan: Omit<VideoPlan, 'ffmpeg'>, fileStem: string):
       },
     }
   }
-  const dir = path.join(projectRoot(), 'data', 'storyboards')
-  fs.mkdirSync(dir, { recursive: true })
-  const file = path.join(dir, `${fileStem}.txt`)
+  const relative = `data/storyboards/${fileStem}.txt`
   const body = [
     '分镜钩子',
     '本文件只作说明，不会被执行，也不会生成视频。',
@@ -62,15 +61,19 @@ export function attachFfmpeg(plan: Omit<VideoPlan, 'ffmpeg'>, fileStem: string):
     `色彩：${plan.style.color}`,
     `尺寸：${plan.style.size}`,
   ].join('\n')
-  fs.writeFileSync(file, body, 'utf8')
+  if (writesEnabled()) {
+    const dir = path.join(projectRoot(), 'data', 'storyboards')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(projectRoot(), relative), body, 'utf8')
+  }
   return {
     ...plan,
     ffmpeg: {
       available: true,
       skipped: false,
       executed: false,
-      reason: '已写入分镜说明，未编码视频',
-      storyboardFile: file,
+      reason: writesEnabled() ? '已写入分镜说明，未编码视频' : '公开演示只读，未写入分镜文件',
+      storyboardFile: relative,
       command,
     },
   }

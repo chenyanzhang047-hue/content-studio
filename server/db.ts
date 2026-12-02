@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { writesEnabled } from './access.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -11,16 +12,21 @@ export function projectRoot(): string {
   return root
 }
 
-export function dbPath(): string {
-  return path.join(root, 'data', 'studio.sqlite')
+/** Local on-disk path when writable; public demos use an ephemeral in-memory DB. */
+export function storageMode(): 'file' | 'memory' {
+  return writesEnabled() ? 'file' : 'memory'
 }
 
 export function getDb(): DatabaseSync {
   if (!database) {
-    fs.mkdirSync(path.join(root, 'data'), { recursive: true })
-    database = new DatabaseSync(dbPath())
+    if (storageMode() === 'file') {
+      fs.mkdirSync(path.join(root, 'data'), { recursive: true })
+      database = new DatabaseSync(path.join(root, 'data', 'studio.sqlite'))
+      database.exec('PRAGMA journal_mode = WAL')
+    } else {
+      database = new DatabaseSync(':memory:')
+    }
     database.exec('PRAGMA foreign_keys = ON')
-    database.exec('PRAGMA journal_mode = WAL')
   }
   return database
 }

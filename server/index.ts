@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
+import { guardMutations, writesEnabled } from './access.js'
 import { activeClient } from './llm.js'
-import { initDb, dbPath } from './db.js'
+import { initDb, storageMode } from './db.js'
 import { HttpError } from './errors.js'
 import { ffmpegInstalled, markdownPack, zipPack } from './media.js'
 import {
@@ -43,6 +44,7 @@ app.use('/api', (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store')
   next()
 })
+app.use(guardMutations)
 
 function dateOf(value: unknown): string {
   return typeof value === 'string' && value ? value : shanghaiToday()
@@ -64,7 +66,8 @@ app.get('/api/meta', (_req, res) => {
     today: shanghaiToday(),
     llm: activeClient.id,
     ffmpeg: ffmpegInstalled(),
-    dbPath: dbPath(),
+    readonly: !writesEnabled(),
+    storage: storageMode(),
   })
 })
 

@@ -179,5 +179,6 @@ export interface MetaInfo {
   today: string
   llm: string
   ffmpeg: boolean
-  dbPath: string
+  readonly: boolean
+  storage: 'file' | 'memory'
 }

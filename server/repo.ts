@@ -650,7 +650,14 @@ export function deleteRank(id: number): void {
   run('DELETE FROM rank_records WHERE id = ?', id)
 }
 
+let batchGenerateCount = 0
+const BATCH_GENERATE_CAP = 20
+
 export function createBatch(date: string, force: boolean): { count: number } {
+  batchGenerateCount += 1
+  if (batchGenerateCount > BATCH_GENERATE_CAP) {
+    throw new HttpError(429, '本进程生成次数已达上限，请重启本地服务后再试')
+  }
   const result = generateDay(date, force, true)
   return { count: result.count }
 }
