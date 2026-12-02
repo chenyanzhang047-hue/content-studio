@@ -13,10 +13,12 @@ import { PublishPage } from './pages/Publish'
 import { RanksPage } from './pages/Ranks'
 import { SchedulePage } from './pages/Schedule'
 import { VideoPage } from './pages/Video'
+import { WorkflowPage } from './pages/Workflow'
 import { DateCtx } from './ui'
 
 const NAV = [
   { to: '/', label: '总览', end: true },
+  { to: '/workflow', label: '工作流' },
   { to: '/knowledge', label: '知识库' },
   { to: '/batch', label: '今日内容' },
   { to: '/video', label: '视频工作台' },
@@ -54,6 +56,7 @@ function Shell({ readonly }: { readonly: boolean }) {
         ) : null}
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/workflow" element={<WorkflowPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/batch" element={<BatchPage />} />
           <Route path="/items/:id" element={<EditorPage />} />
