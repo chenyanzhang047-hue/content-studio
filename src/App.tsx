@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom'
 import type { MetaInfo } from '../shared/types'
+import { api } from './api'
+import { isDemoMode } from './demo/client'
 import { BatchPage } from './pages/Batch'
 import { BrowserPage } from './pages/Browser'
 import { DashboardPage } from './pages/Dashboard'
@@ -73,12 +75,16 @@ export function App() {
   const [date, setDate] = useState('')
   const [readonly, setReadonly] = useState(true)
   useEffect(() => {
-    fetch('/api/meta')
-      .then((response) => response.json())
-      .then((meta: MetaInfo) => {
+    api<MetaInfo>('/api/meta')
+      .then((meta) => {
         setToday(meta.today)
         setDate((current) => current || meta.today)
-        setReadonly(Boolean(meta.readonly))
+        setReadonly(Boolean(meta.readonly) || isDemoMode())
+      })
+      .catch(() => {
+        setReadonly(true)
+        setToday('2026-12-02')
+        setDate('2026-12-02')
       })
   }, [])
   if (!date) return <p className="boot">正在连接…</p>

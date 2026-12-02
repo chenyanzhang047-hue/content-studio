@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ITEM_STATUS } from '../shared/catalog'
+import { api } from './api'
 
 interface DateState {
   date: string
@@ -30,12 +31,7 @@ export function useGet<T>(path: string | null): {
     if (!path) return
     let alive = true
     setLoading(true)
-    fetch(path)
-      .then(async (response) => {
-        const body = (await response.json()) as { error?: string }
-        if (!response.ok) throw new Error(body.error || '加载失败')
-        return body as T
-      })
+    api<T>(path)
       .then((body) => {
         if (!alive) return
         setData(body)

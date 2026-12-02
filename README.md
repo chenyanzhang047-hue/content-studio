@@ -2,10 +2,13 @@
 
 演示品牌是虚构的推拿诊所「竹青堂」。数据在本机 SQLite，重启还在。
 
-## 安装
+公开分享页是只读演示；完整可写版请在本机启动。
+
+## 本机安装
 
 ```bash
-cd /agent/content-studio
+git clone https://github.com/chenyanzhang047-hue/content-studio.git
+cd content-studio
 npm install
 ```
 
@@ -17,11 +20,11 @@ npm run dev
 
 浏览器打开 http://127.0.0.1:5173
 
-接口只监听 127.0.0.1:8787，由上面的页面代理，不必单独打开。
+接口只监听 127.0.0.1:8787，由页面代理，不必单独打开。
 
 ## 数据
 
-数据库文件：`/agent/content-studio/data/studio.sqlite`
+数据库文件：`data/studio.sqlite`（首次启动自动生成）
 
 想回到最初的演示数据，先停掉服务，删除该文件，再执行 `npm run dev`。
 

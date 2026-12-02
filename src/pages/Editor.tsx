@@ -3,10 +3,38 @@ import { Link, useParams } from 'react-router-dom'
 import { phoneLabel } from '../../shared/catalog'
 import type { ContentItem, LearnedPattern } from '../../shared/types'
 import { api } from '../api'
+import { isDemoMode } from '../demo/client'
 import { ErrorNote, Notice, Page, Prose, StatusPill, beijing, useGet } from '../ui'
 
 function splitKeywords(value: string): string[] {
   return value.split(/[、,，]/).map((item) => item.trim()).filter(Boolean)
+}
+
+function coverDataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+function downloadBlob(filename: string, content: string, type: string): void {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([content], { type }))
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
+function markdownFromItem(item: ContentItem): string {
+  return [
+    `# ${item.title}`,
+    '',
+    item.secondaryTitle,
+    '',
+    `平台：${item.platformName}`,
+    `关键词：${item.keywords.join('、')}`,
+    '',
+    item.body,
+    '',
+    `配图：${item.imageBrief}`,
+  ].join('\n')
 }
 
 export function EditorPage() {
@@ -86,15 +114,25 @@ export function EditorPage() {
             {message ? <Notice>{message}</Notice> : null}
             {pattern ? <p className="muted">标签：{pattern.tags.join('、') || '无'}</p> : null}
             <div className="button-row">
-              <a className="btn" href={`/api/items/${data.id}/pack.md`}>下载 Markdown</a>
-              <a className="btn" href={`/api/items/${data.id}/cover.svg`}>下载封面 SVG</a>
-              <a className="btn" href={`/api/items/${data.id}/pack.zip`}>下载压缩包</a>
+              {isDemoMode() ? (
+                <>
+                  <button className="btn" type="button" onClick={() => downloadBlob('文案.md', markdownFromItem(data), 'text/markdown;charset=utf-8')}>下载 Markdown</button>
+                  <button className="btn" type="button" onClick={() => downloadBlob('封面.svg', data.coverSvg, 'image/svg+xml')}>下载封面 SVG</button>
+                  <button className="btn" type="button" onClick={() => setMessage('公开演示不提供压缩包，请本机 npm run dev 后下载。')}>下载压缩包</button>
+                </>
+              ) : (
+                <>
+                  <a className="btn" href={`/api/items/${data.id}/pack.md`}>下载 Markdown</a>
+                  <a className="btn" href={`/api/items/${data.id}/cover.svg`}>下载封面 SVG</a>
+                  <a className="btn" href={`/api/items/${data.id}/pack.zip`}>下载压缩包</a>
+                </>
+              )}
             </div>
           </form>
           <div className="stack">
             <section className="card">
               <h2>封面占位</h2>
-              <img className="cover" alt="封面占位" src={`/api/items/${data.id}/cover.svg?v=${encodeURIComponent(data.updatedAt)}`} />
+              <img className="cover" alt="封面占位" src={coverDataUri(data.coverSvg)} />
               <p>{data.imageBrief}</p>
               <p className="muted">预检会改这段配图说明里的风险句。</p>
             </section>
