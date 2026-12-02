@@ -27,7 +27,7 @@ export function KnowledgePage() {
     const payload = { kind: form.kind, title: form.title, body: form.body, scope: form.scope }
     if (form.id) await api(`/api/knowledge/${form.id}`, { method: 'PUT', body: JSON.stringify(payload) })
     else await api('/api/knowledge', { method: 'POST', body: JSON.stringify(payload) })
-    setMessage(form.id ? '已保存。下次生成会读到这条。' : '已新增。下次生成会按适用范围带上。')
+    setMessage(form.id ? '已保存' : '已新增')
     setForm(EMPTY)
     reload()
   }
@@ -46,8 +46,8 @@ export function KnowledgePage() {
   }
 
   return (
-    <Page title="知识库" lede="产品事实、语气、禁用说法、关键词和品牌词。生成时只引用这里的事实句，一行一句。">
-      {loading ? <p className="muted">正在读取…</p> : null}
+    <Page title="知识库">
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       <div className="split">
         <div className="stack">
@@ -100,7 +100,6 @@ export function KnowledgePage() {
             内容
             <textarea rows={8} value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} />
           </label>
-          <p className="muted">没有固定编号的新事实，会按适用范围进入下一次生成。选「全部」会进入每一条。已有稿不会自动改写。</p>
           <div className="button-row">
             <button className="btn primary" type="submit">保存</button>
             {form.id ? (

@@ -42,18 +42,9 @@ function Shell({ readonly }: { readonly: boolean }) {
             <NavLink key={item.to} to={item.to} end={item.end}>{item.label}</NavLink>
           ))}
         </nav>
-        <p className="aside-note">
-          {readonly
-            ? '当前为公开只读演示：可浏览样例内容，不能改知识库或发布状态。'
-            : '30 条矩阵稿由员工下载后发布。模型、成片、登录和实时排名都还没接。'}
-        </p>
       </aside>
       <main>
-        {readonly ? (
-          <p className="readonly-banner" role="status">
-            公开演示 · 只读。样例数据不会被访客改写。
-          </p>
-        ) : null}
+        {readonly ? <p className="readonly-banner" role="status">只读演示</p> : null}
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/workflow" element={<WorkflowPage />} />

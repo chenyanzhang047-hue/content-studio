@@ -49,9 +49,11 @@ h3 { font-size: 14px; margin: 14px 0 6px; }
 .sidebar nav a.active { background: #e7f2ec; color: var(--accent); font-weight: 700; }
 .aside-note { margin: auto 0 0; padding: 0 8px; }
 
-main { padding: 28px 32px 64px; max-width: 1120px; }
-.page-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; margin-bottom: 16px; }
-.lede { color: var(--muted); margin: 6px 0 0; max-width: 68ch; }
+main { padding: 22px 28px 48px; max-width: 1120px; }
+.page-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; margin-bottom: 12px; }
+.lede { color: var(--muted); margin: 4px 0 0; max-width: 56ch; font-size: 13px; }
+.gate-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.gate-row .mini { margin-top: 2px; }
 
 .stats, .quota-row, .phone-grid { display: grid; gap: 12px; }
 .stats { grid-template-columns: repeat(4, 1fr); }
@@ -152,71 +154,55 @@ pre { white-space: pre-wrap; background: #f7faf8; border-radius: 10px; padding: 
 .time-row { display: flex; gap: 8px; }
 .check { flex-direction: row; align-items: center; margin: 0 0 6px; }
 .note { width: 180px; }
+.contract {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: #ffffff;
+}
+.contract summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  font-weight: 650;
+}
+.contract summary::-webkit-details-marker { display: none; }
+.contract[open] summary { margin-bottom: 8px; }
 .contract dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 8px 0 0; }
 .contract dt { color: var(--muted); }
 .contract dd { margin: 0; }
 .boot { padding: 48px; }
 .readonly-banner {
-  margin: 16px 24px 0;
-  padding: 10px 14px;
+  margin: 12px 24px 0;
+  padding: 6px 10px;
   border: 1px solid var(--line);
   background: #f4faf7;
   color: var(--amber);
-  font-size: 13px;
+  font-size: 12px;
+  display: inline-block;
 }
 .flow li strong { margin-right: 8px; }
-
-.workflow-steps {
+.brief-list {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
-.workflow-steps li {
+.brief-list li {
   display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 12px;
-  align-items: start;
-  padding: 10px 0;
+  grid-template-columns: minmax(7em, 28%) 1fr;
+  gap: 8px 12px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
+  align-items: baseline;
 }
-.workflow-steps li:first-child { border-top: 0; padding-top: 0; }
-.workflow-index {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #e7f2ec;
-  color: var(--accent);
-  font-weight: 700;
-}
-.workflow-steps a {
-  font-weight: 650;
-  text-decoration: none;
-  color: var(--accent);
-}
-.workflow-steps p { margin: 4px 0 0; color: var(--muted); }
-.workflow-modes, .workflow-arch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-.workflow-arch { grid-template-columns: repeat(3, 1fr); }
-.workflow-modes article, .workflow-arch article {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-  background: #f7faf8;
-}
-.workflow-modes h3, .workflow-arch h3 { margin: 0 0 6px; color: var(--amber); }
-.workflow-modes p, .workflow-arch p { margin: 0; color: var(--muted); font-size: 14px; }
-.workflow-foot { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; }
-.workflow-foot a { text-decoration: none; }
+.brief-list li:first-child { border-top: 0; }
+.brief-list.compact { margin-top: 4px; }
+.brief-list a { color: var(--accent); text-decoration: none; font-weight: 650; }
+.brief-list span, .brief-list strong { color: var(--muted); font-weight: 400; }
+.brief-list strong { color: var(--ink); font-weight: 650; }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92em;
@@ -231,7 +217,8 @@ code {
   .sidebar { position: sticky; height: auto; flex-direction: row; flex-wrap: wrap; z-index: 2; }
   .sidebar nav { flex-direction: row; flex-wrap: wrap; }
   .aside-note { display: none; }
-  .stats, .quota-row, .phone-grid, .split, .editor-layout, .card-list, .platform-grid, .gate-grid, .form-grid, .workflow-modes, .workflow-arch { grid-template-columns: 1fr; }
+  .stats, .quota-row, .phone-grid, .split, .editor-layout, .card-list, .platform-grid, .gate-grid, .form-grid { grid-template-columns: 1fr; }
+  .brief-list li { grid-template-columns: 1fr; gap: 2px; }
   main { padding: 18px 14px 48px; }
   .editor-card { position: static; }
 }

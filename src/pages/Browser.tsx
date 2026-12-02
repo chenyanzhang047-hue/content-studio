@@ -24,9 +24,9 @@ export function BrowserPage() {
   }
 
   return (
-    <Page title="浏览器发布" lede="打开浏览器、登录、填标题和正文、配图或视频、发布。这一页只走界面。小红书、视频号、抖音的 30 条仍由员工下载后自己发。">
+    <Page title="浏览器发布">
       <ContractNote id="browser" />
-      {loading ? <p className="muted">正在读取…</p> : null}
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       <div className="split">
         <div className="table-wrap">
@@ -44,7 +44,7 @@ export function BrowserPage() {
                       <button type="button" className="btn ghost" onClick={() => { setCode(item.code); setMessage('') }}>{item.name}</button>
                     </td>
                     <td>{info ? `${info.publishedToday}/${info.dailyCap}` : '—'}</td>
-                    <td>{matrix ? '员工下载' : <span className="pill off">接口未接</span>}</td>
+                    <td>{matrix ? '员工下载' : <span className="pill off">未接</span>}</td>
                   </tr>
                 )
               })}
@@ -54,20 +54,16 @@ export function BrowserPage() {
         <section className="card">
           <div className="row-between">
             <h2>{current?.name ?? code}</h2>
-            <span className="pill off">接口未接</span>
+            <span className="pill off">未接</span>
           </div>
           <ol className="flow">
             {STEPS.map((step, index) => (
               <li key={step}><strong>{index + 1}</strong>{step}</li>
             ))}
           </ol>
-          <p className="muted">
-            {current?.tier === 'matrix'
-              ? '这个平台的 10 个账号在今日内容里，员工改完下载，不从这里自动发。'
-              : '到量会在排期里停。这里不会真正登录。'}
-          </p>
+          <p className="muted">{current?.tier === 'matrix' ? '矩阵：员工下载后自发' : '仅流程试跑'}</p>
           <button type="button" className="btn primary" onClick={() => run().catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '调用失败'))}>
-            按流程试一次
+            试一次
           </button>
           {message ? <Notice>{message}</Notice> : null}
         </section>

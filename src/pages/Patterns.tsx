@@ -23,13 +23,13 @@ const TAGS: Record<string, string> = {
 export function PatternsPage() {
   const { data, error, loading } = useGet<PatternPage>('/api/patterns')
   return (
-    <Page title="学习记录" lede="员工每次保存修改，都会留下差异和一句说明。下次生成会把最近 8 条拼进提示上下文。">
-      {loading ? <p className="muted">正在读取…</p> : null}
+    <Page title="学习记录">
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {data ? (
         <div className="split">
           <div className="stack">
-            {data.patterns.length === 0 ? <p className="empty">还没有学习记录。</p> : null}
+            {data.patterns.length === 0 ? <p className="empty">暂无</p> : null}
             {data.patterns.map((pattern) => (
               <article key={pattern.id} className="card">
                 <p className="kicker">{beijing(pattern.createdAt)}{pattern.itemId ? ` · 稿件 ${pattern.itemId}` : ' · 早于本批'}</p>
@@ -38,8 +38,8 @@ export function PatternsPage() {
               </article>
             ))}
             <section className="card">
-              <h2>最近的改前改后</h2>
-              {data.edits.length === 0 ? <p>还没有保存过修改。</p> : (
+              <h2>改前改后</h2>
+              {data.edits.length === 0 ? <p className="empty">暂无</p> : (
                 <ul className="changes">
                   {data.edits.map((edit) => (
                     <li key={edit.id}>
@@ -54,8 +54,8 @@ export function PatternsPage() {
             </section>
           </div>
           <section className="card">
-            <h2>最近一次生成读到的上下文</h2>
-            <p className="muted">{data.latestDate ? `${data.latestDate} 的批次` : '还没有生成'}</p>
+            <h2>生成上下文</h2>
+            <p className="muted">{data.latestDate || '暂无'}</p>
             <pre>{data.latestContext || '（空）'}</pre>
           </section>
         </div>

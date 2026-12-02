@@ -62,25 +62,21 @@ export function EditorPage() {
       body: JSON.stringify({ title, secondaryTitle, body, keywords: splitKeywords(keywords) }),
     })
     setPattern(result.pattern)
-    setMessage(`已保存，并记下一条学习记录：${result.pattern.note}`)
+    setMessage(`已保存 · ${result.pattern.note}`)
     reload()
   }
 
   async function check() {
     const next = await api<ContentItem>(`/api/items/${id}/check`, { method: 'POST' })
     const changes = next.ruleLog.changes.length
-    setMessage(next.ruleLog.passed ? (changes ? `预检改写了 ${changes} 处，现在可以发布。` : '预检通过，没有要改的句子。') : '仍有风险，还不能标为可发布。')
+    setMessage(next.ruleLog.passed ? (changes ? `预检改写 ${changes} 处` : '预检通过') : '仍有风险')
     setPattern(null)
     reload()
   }
 
   return (
-    <Page
-      title="编辑稿件"
-      lede="保存时会留下改前改后，并写一条学习记录。预检会改标题、正文和配图说明。下载包只在本地，矩阵账号不从这里自动发。"
-      actions={<Link className="btn ghost" to="/batch">返回今日内容</Link>}
-    >
-      {loading ? <p className="muted">正在读取…</p> : null}
+    <Page title="编辑稿件" actions={<Link className="btn ghost" to="/batch">返回</Link>}>
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {data ? (
         <div className="editor-layout">
@@ -97,48 +93,46 @@ export function EditorPage() {
             </div>
             <label>标题<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
             <label>副标题<input value={secondaryTitle} onChange={(event) => setSecondaryTitle(event.target.value)} /></label>
-            <label>关键词<input value={keywords} onChange={(event) => setKeywords(event.target.value)} /></label>
-            <p className="muted">用顿号分开。第一个词应出现在标题里。</p>
-            <label>正文<textarea rows={18} value={body} onChange={(event) => setBody(event.target.value)} /></label>
+            <label>关键词<input value={keywords} onChange={(event) => setKeywords(event.target.value)} placeholder="顿号分隔" /></label>
+            <label>正文<textarea rows={16} value={body} onChange={(event) => setBody(event.target.value)} /></label>
             <div className="button-row">
-              <button className="btn primary" type="submit">保存修改</button>
+              <button className="btn primary" type="submit">保存</button>
               <button
                 className="btn"
                 type="button"
                 disabled={data.status === 'published'}
                 onClick={() => check().catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '预检失败'))}
               >
-                预检并标为可发布
+                预检
               </button>
             </div>
             {message ? <Notice>{message}</Notice> : null}
-            {pattern ? <p className="muted">标签：{pattern.tags.join('、') || '无'}</p> : null}
+            {pattern ? <p className="muted">{pattern.tags.join('、') || '无标签'}</p> : null}
             <div className="button-row">
               {isDemoMode() ? (
                 <>
-                  <button className="btn" type="button" onClick={() => downloadBlob('文案.md', markdownFromItem(data), 'text/markdown;charset=utf-8')}>下载 Markdown</button>
-                  <button className="btn" type="button" onClick={() => downloadBlob('封面.svg', data.coverSvg, 'image/svg+xml')}>下载封面 SVG</button>
-                  <button className="btn" type="button" onClick={() => setMessage('公开演示不提供压缩包，请本机 npm run dev 后下载。')}>下载压缩包</button>
+                  <button className="btn" type="button" onClick={() => downloadBlob('文案.md', markdownFromItem(data), 'text/markdown;charset=utf-8')}>Markdown</button>
+                  <button className="btn" type="button" onClick={() => downloadBlob('封面.svg', data.coverSvg, 'image/svg+xml')}>封面</button>
+                  <button className="btn" type="button" onClick={() => setMessage('演示不可下压缩包，请本机运行')}>压缩包</button>
                 </>
               ) : (
                 <>
-                  <a className="btn" href={`/api/items/${data.id}/pack.md`}>下载 Markdown</a>
-                  <a className="btn" href={`/api/items/${data.id}/cover.svg`}>下载封面 SVG</a>
-                  <a className="btn" href={`/api/items/${data.id}/pack.zip`}>下载压缩包</a>
+                  <a className="btn" href={`/api/items/${data.id}/pack.md`}>Markdown</a>
+                  <a className="btn" href={`/api/items/${data.id}/cover.svg`}>封面</a>
+                  <a className="btn" href={`/api/items/${data.id}/pack.zip`}>压缩包</a>
                 </>
               )}
             </div>
           </form>
           <div className="stack">
             <section className="card">
-              <h2>封面占位</h2>
-              <img className="cover" alt="封面占位" src={coverDataUri(data.coverSvg)} />
+              <h2>封面</h2>
+              <img className="cover" alt="封面" src={coverDataUri(data.coverSvg)} />
               <p>{data.imageBrief}</p>
-              <p className="muted">预检会改这段配图说明里的风险句。</p>
             </section>
             <section className="card">
-              <h2>视频分镜 · {data.videoPlan.durationSec} 秒</h2>
-              <p className="kicker">来源：本地素材 · {data.videoPlan.ffmpeg.reason}</p>
+              <h2>分镜 · {data.videoPlan.durationSec}s</h2>
+              <p className="kicker">{data.videoPlan.ffmpeg.reason}</p>
               <dl className="facts">
                 <div><dt>尺寸</dt><dd>{data.videoPlan.style.size}</dd></div>
                 <div><dt>滤镜</dt><dd>{data.videoPlan.style.filter}</dd></div>
@@ -156,9 +150,9 @@ export function EditorPage() {
               </ul>
             </section>
             <section className="card">
-              <h2>预检记录</h2>
+              <h2>预检</h2>
               <p className="muted">{beijing(data.ruleLog.checkedAt)} · {data.ruleLog.passed ? '通过' : '未通过'}</p>
-              {data.ruleLog.changes.length === 0 ? <p>没有改写。</p> : (
+              {data.ruleLog.changes.length === 0 ? <p className="empty">无改写</p> : (
                 <ul className="changes">
                   {data.ruleLog.changes.map((change, index) => (
                     <li key={`${change.code}-${index}`}>
@@ -175,21 +169,21 @@ export function EditorPage() {
               )}
             </section>
             <section className="card">
-              <h2>引用的事实</h2>
+              <h2>引用事实</h2>
               <ul>{data.usedFacts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
               {data.appliedPatterns.length ? (
                 <>
-                  <h3>生成时读过的学习记录</h3>
+                  <h3>学习记录</h3>
                   <ul>{data.appliedPatterns.map((note) => <li key={note}>{note}</li>)}</ul>
                 </>
               ) : null}
               <details>
-                <summary>本次生成上下文</summary>
+                <summary>生成上下文</summary>
                 <pre>{data.promptContext}</pre>
               </details>
             </section>
             <section className="card">
-              <h2>正文预览</h2>
+              <h2>预览</h2>
               <Prose text={body} />
             </section>
           </div>

@@ -27,7 +27,7 @@ export function BatchPage() {
         method: 'POST',
         body: JSON.stringify({ date, force: (data?.length ?? 0) > 0 }),
       })
-      setMessage(`已生成 ${result.count} 条。学习记录仍保留，并写进了新的提示上下文。`)
+      setMessage(`已生成 ${result.count} 条`)
       setConfirming(false)
       reload()
     } catch (reason) {
@@ -38,11 +38,7 @@ export function BatchPage() {
   }
 
   return (
-    <Page
-      title="今日内容"
-      lede="10 部手机，小红书、视频号、抖音各 10 个账号，一共 30 条。标题里有关键词，正文里也会出现。员工改完再下载。"
-      actions={<DateBar />}
-    >
+    <Page title="今日内容" actions={<DateBar />}>
       <ContractNote id="llm" />
       <div className="toolbar">
         <div className="chips">
@@ -52,13 +48,13 @@ export function BatchPage() {
           ))}
         </div>
         <button type="button" className="btn primary" disabled={busy} onClick={() => generate()}>
-          {busy ? '正在按知识库生成…' : confirming ? '确认覆盖这一天' : (data?.length ?? 0) > 0 ? '按知识库重算' : '生成 30 条'}
+          {busy ? '生成中…' : confirming ? '确认覆盖' : (data?.length ?? 0) > 0 ? '重算' : '生成 30 条'}
         </button>
       </div>
       {message ? <Notice>{message}</Notice> : null}
-      {loading ? <p className="muted">正在读取…</p> : null}
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
-      {!loading && (data?.length ?? 0) === 0 ? <p className="empty">这一天还没有批次。</p> : null}
+      {!loading && (data?.length ?? 0) === 0 ? <p className="empty">暂无批次</p> : null}
       <div className="card-list">
         {items.map((item) => (
           <Link key={item.id} to={`/items/${item.id}`} className="item-card">

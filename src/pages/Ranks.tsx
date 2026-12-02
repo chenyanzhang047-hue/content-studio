@@ -40,7 +40,7 @@ export function RanksPage() {
       }),
     })
     setNote('')
-    setMessage('已记下。表格用同一关键词和来源的最新一条。')
+    setMessage('已记下')
     reload()
   }
 
@@ -50,9 +50,9 @@ export function RanksPage() {
   }
 
   return (
-    <Page title="排名登记" lede="按关键词、地区看搜索和问答。搜索：百度、360、神马、搜狗。问答：豆包、扣子、DeepSeek、千问、Kimi、元宝，记搜索量和回答名次。现在只记手写，实时拉取还没接。">
+    <Page title="排名登记">
       <ContractNote id="ranks" />
-      {loading ? <p className="muted">正在读取…</p> : null}
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {data ? (
         <>
@@ -123,11 +123,11 @@ export function RanksPage() {
               {sourceKind === 'ai' ? (
                 <label>回答名次<input value={answerRank} onChange={(event) => setAnswerRank(event.target.value)} placeholder="可留空" /></label>
               ) : null}
-              <label>地区或 IP 备注<input value={region} onChange={(event) => setRegion(event.target.value)} placeholder="例如杭州办公室" /></label>
-              <label>补充<input value={note} onChange={(event) => setNote(event.target.value)} /></label>
+              <label>地区<input value={region} onChange={(event) => setRegion(event.target.value)} placeholder="杭州" /></label>
+              <label>备注<input value={note} onChange={(event) => setNote(event.target.value)} /></label>
             </div>
             <div className="button-row">
-              <button className="btn primary" type="submit">写入记录</button>
+              <button className="btn primary" type="submit">写入</button>
               <button
                 type="button"
                 className="btn"
@@ -140,14 +140,14 @@ export function RanksPage() {
                     .catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '调用失败'))
                 }}
               >
-                拉取实时排名
+                实时拉取
               </button>
-              <span className="pill off">接口未接</span>
+              <span className="pill off">未接</span>
             </div>
             {message ? <p className="muted">{message}</p> : null}
           </form>
           <section className="card block">
-            <h2>全部手记</h2>
+            <h2>手记</h2>
             <ul className="changes">
               {data.records.map((record) => (
                 <li key={record.id}>

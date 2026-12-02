@@ -39,7 +39,7 @@ export function SchedulePage() {
       method: 'PUT',
       body: JSON.stringify(draft),
     })
-    setMessage(result.warning ? `已保存。${result.warning}` : '已保存配额和时间。未发布的行会改用新时间。')
+    setMessage(result.warning ? `已保存。${result.warning}` : '已保存')
     reload()
   }
 
@@ -49,8 +49,8 @@ export function SchedulePage() {
   }
 
   return (
-    <Page title="排期配额" lede="每个平台有自己的每日上限和错开的时间。到量后看板不能再记账。名单里的平台都会出现，矩阵以外的不生成那 30 条稿。">
-      {loading ? <p className="muted">正在读取…</p> : null}
+    <Page title="排期配额">
+      {loading ? <p className="muted">读取中…</p> : null}
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {message ? <Notice>{message}</Notice> : null}
       <div className="platform-grid">
@@ -60,9 +60,9 @@ export function SchedulePage() {
             <section key={platform.code} className="card">
               <div className="row-between">
                 <h2>{platform.name}</h2>
-                <span className="pill draft">{platform.tier === 'matrix' ? '矩阵生成' : '仅目录'}</span>
+                <span className="pill draft">{platform.tier === 'matrix' ? '矩阵' : '目录'}</span>
               </div>
-              <p className="muted">今日已记账 {platform.publishedToday}，还剩 {platform.remaining}</p>
+              <p className="muted">今日 {platform.publishedToday} · 剩 {platform.remaining}</p>
               <label>
                 每日上限
                 <input
@@ -96,10 +96,9 @@ export function SchedulePage() {
                   </div>
                 ))}
               </div>
-              {clustered(draft.times) ? <p className="error">有两档相距不到 30 分钟。</p> : null}
-              {platform.tier === 'matrix' && draft.times.length < 10 ? <p className="muted">建议 10 个时间，和账号一一对应。少了就会循环使用。</p> : null}
+              {clustered(draft.times) ? <p className="error">间隔不足 30 分钟</p> : null}
               <div className="button-row">
-                <button type="button" className="btn ghost" onClick={() => setDrafts({ ...drafts, [platform.code]: { ...draft, times: [...draft.times, nextTime(draft.times)] } })}>加一个时间</button>
+                <button type="button" className="btn ghost" onClick={() => setDrafts({ ...drafts, [platform.code]: { ...draft, times: [...draft.times, nextTime(draft.times)] } })}>加时间</button>
                 <button type="button" className="btn primary" onClick={() => save(platform.code).catch((reason: unknown) => setMessage(reason instanceof Error ? reason.message : '保存失败'))}>保存</button>
               </div>
               {platform.rules.length ? (
@@ -113,7 +112,7 @@ export function SchedulePage() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="muted">这个平台不生成每日 30 条。规则接上之后会出现在这里。</p>}
+              ) : <p className="muted">无规则</p>}
             </section>
           )
         })}

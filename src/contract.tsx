@@ -7,11 +7,11 @@ function fields(items: ReservedContract['inputs']): string {
 export function ContractNote({ id }: { id: ReservedContract['id'] }) {
   const item = reservedContract(id)
   return (
-    <section className="card block contract">
-      <div className="row-between">
-        <h2>{item.title}</h2>
+    <details className="contract block">
+      <summary>
+        <span>{item.title}</span>
         <span className="pill off">接口未接</span>
-      </div>
+      </summary>
       <dl>
         <dt>用途</dt>
         <dd>{item.purpose}</dd>
@@ -26,6 +26,6 @@ export function ContractNote({ id }: { id: ReservedContract['id'] }) {
         <dt>仍由人工</dt>
         <dd>{item.manual}</dd>
       </dl>
-    </section>
+    </details>
   )
 }

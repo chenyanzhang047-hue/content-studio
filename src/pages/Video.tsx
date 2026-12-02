@@ -25,9 +25,9 @@ export function VideoPage() {
   }
 
   return (
-    <Page title="视频工作台" lede="素材来自本地。单条 15–60 秒，不能超过 60 秒。成片编码还没接，这里只排分镜、口播、衔接和风格。">
+    <Page title="视频工作台">
       <ContractNote id="render" />
-      {batch.loading ? <p className="muted">正在读取…</p> : null}
+      {batch.loading ? <p className="muted">读取中…</p> : null}
       {batch.error ? <ErrorNote>{batch.error}</ErrorNote> : null}
       <div className="split">
         <ul className="queue">
@@ -45,9 +45,9 @@ export function VideoPage() {
             <section className="card">
               <div className="row-between">
                 <h2>{item.data.title}</h2>
-                <span className="pill off">接口未接</span>
+                <span className="pill off">未接</span>
               </div>
-              <p className="kicker">来源：本地素材 · 方案 {plan.durationSec} 秒 · {plan.ffmpeg.reason}</p>
+              <p className="kicker">本地 · {plan.durationSec}s · {plan.ffmpeg.reason}</p>
               <dl className="facts">
                 <div><dt>滤镜</dt><dd>{plan.style.filter}</dd></div>
                 <div><dt>色彩</dt><dd>{plan.style.color}</dd></div>
@@ -64,13 +64,12 @@ export function VideoPage() {
                   <li key={shot.at}><strong>{shot.at}</strong> {shot.visual}<span>本地素材 · {shot.material}</span></li>
                 ))}
               </ul>
-              <p><Link to={`/items/${item.data.id}`}>去稿件里改标题和正文</Link></p>
+              <p><Link to={`/items/${item.data.id}`}>打开稿件</Link></p>
             </section>
             <section className="card">
-              <h2>AI 补镜头</h2>
-              <p className="muted">按任务补一段素材，仍然落在 15–60 秒里。这一步不会出片。</p>
+              <h2>成片</h2>
               <label>
-                时长（秒）
+                秒数
                 <input
                   type="number"
                   min={15}
